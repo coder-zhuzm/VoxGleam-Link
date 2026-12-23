@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101114" />
+    <meta name="referrer" content="no-referrer" />
+    <title>VoxGleam Link · 远程调音室</title>
+    <link rel="icon" href="./logo.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./config.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="mic" viewBox="0 0 24 24">
+          <rect x="9" y="2" width="6" height="13" rx="3" />
+          <path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6" />
+        </symbol>
+        <symbol id="phones" viewBox="0 0 24 24">
+          <path d="M3 17v-5a9 9 0 1 1 18 0v5" />
+          <rect x="3" y="12" width="5" height="9" rx="2" />
+          <rect x="16" y="12" width="5" height="9" rx="2" />
+        </symbol>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+        <symbol id="link" viewBox="0 0 24 24">
+          <path d="m10 14 4-4m-6 1-3 3a4.3 4.3 0 0 0 6 6l3-3m2-4 3-3a4.3 4.3 0 0 0-6-6l-3 3" />
+        </symbol>
+        <symbol id="help" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01" />
+        </symbol>
+        <symbol id="tune" viewBox="0 0 24 24">
+          <path d="M3 7h5m4 0h9M3 17h9m4 0h5" />
+          <circle cx="10" cy="7" r="2" />
+          <circle cx="14" cy="17" r="2" />
+        </symbol>
+        <symbol id="disc" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="download" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path d="m6 4 13 8-13 8Z" fill="currentColor" />
+        </symbol>
+        <symbol id="signal" viewBox="0 0 24 24">
+          <path d="M4 19v-3m5 3v-7m5 7V8m5 11V4" stroke-width="3" />
+        </symbol>
+        <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5" /></symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="wrap nav">
+        <div class="brand"><img src="./logo.svg" alt="" />VoxGleam <b>Link</b></div>
+        <div class="spacer"></div>
+        <span class="status" id="status" role="status">未连接</span>
+        <button id="guide" class="icon" aria-label="使用指南">
+          <svg><use href="#help" /></svg>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="headline">
+        <div>
+          <h1>远程调音室</h1>
+          <p id="intro">戴上耳机，邀请一位伙伴开始双人监听。</p>
+        </div>
+        <div class="actions">
+          <button id="join">
+            <svg><use href="#link" /></svg>加入房间
+          </button>
+          <button id="start" class="primary">
+            <svg><use href="#plus" /></svg><span>创建房间</span>
+          </button>
+          <button hidden id="invite" class="primary">
+            <svg><use href="#link" /></svg>复制邀请链接
+          </button>
+          <button hidden id="leave" class="danger">离开</button>
+        </div>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+      <div class="desk">
+        <section class="monitor">
+          <div class="cardtop">
+            <h2>
+              <svg><use href="#wave" /></svg>实时监听
+            </h2>
+            <span id="linkType" class="mono">等待连接</span>
+          </div>
+          <div class="scope" id="scope">
+            <canvas id="waves" aria-label="本机与远端波形"></canvas>
+            <div class="lane local">
+              <strong>本机输入</strong><small id="localInfo">尚未启用</small
+              ><em id="myDb">−∞ dBFS</em>
+            </div>
+            <div class="lane remote">
+              <strong>远端回传</strong><small id="remoteInfo">等待对方</small
+              ><em id="peerDb">−∞ dBFS</em>
+            </div>
+          </div>
+          <div class="transport">
+            <button id="mute" disabled>
+              <svg><use href="#mic" /></svg><span>麦克风</span>
+            </button>
+            <button id="listen" disabled>
+              <svg><use href="#phones" /></svg><span>监听</span>
+            </button>
+            <div class="spacer"></div>
+            <button id="preflight" class="quiet">测试输入</button>
+          </div>
+          <div class="stats">
+            <div><label>往返 RTT</label><b id="rtt">—</b> ms</div>
+            <div><label>抖动</label><b id="jitter">—</b> ms</div>
+            <div><label>丢包</label><b id="loss">—</b> %</div>
+            <div><label>缓冲</label><b id="buffer">—</b> ms</div>
+            <div><label>收 / 发 · kbps</label><b id="rate">— / —</b></div>
+          </div>
+        </section>
+        <section class="setup">
+          <div class="cardtop">
+            <h2>
+              <svg><use href="#tune" /></svg>音频设置
+            </h2>
+          </div>
+          <div class="form">
+            <label for="input">输入设备</label
+            ><select id="input">
+              <option value="">系统默认麦克风</option>
+              <option value="tone">测试音 · 左 440 / 右 660 Hz</option>
+            </select>
+            <label for="output">监听设备</label
+            ><select id="output">
+              <option value="">系统默认输出</option>
+            </select>
+            <div class="row"><label for="volume">监听音量</label><output id="vol">80%</output></div>
+            <input type="range" id="volume" min="0" max="100" value="80" />
+            <label for="quality">发送上限 · Opus</label>
+            <select id="quality">
+              <option value="320000">专业调音 · 320 kbps</option>
+              <option value="192000">均衡 · 192 kbps</option>
+              <option value="128000">弱网 · 128 kbps</option>
+              <option value="510000">高码率 · 510 kbps</option>
+            </select>
+            <div class="row">
+              <div>
+                <strong>低延迟模式</strong><small id="frameTip">优先协商 10 ms 音频包</small>
+              </div>
+              <input type="checkbox" id="fast" role="switch" aria-label="低延迟模式" checked />
+            </div>
+          </div>
+        </section>
+        <section class="recorder">
+          <div class="cardtop">
+            <h2>
+              <svg><use href="#disc" /></svg>A/B 录音对比
+            </h2>
+            <select id="source" aria-label="录音音源">
+              <option value="local">录制本机</option>
+              <option value="remote">录制远端</option>
+            </select>
+          </div>
+          <div class="takes" id="takes"></div>
+          <div class="playback">
+            <button id="playAB" disabled>
+              <svg><use href="#play" /></svg><span>播放</span>
+            </button>
+            <input
+              type="range"
+              id="seek"
+              aria-label="回放位置"
+              min="0"
+              max="1"
+              step="0.001"
+              value="0"
+              disabled
+            />
+            <span id="clock" class="mono">00:00 / 00:00</span>
+          </div>
+        </section>
+      </div>
+      <footer>
+        VoxGleam Link <span>0.2.2</span> <i></i> 录音仅存于当前页面，刷新前请下载 WAV。
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <form method="dialog">
+        <div class="row">
+          <h2 id="title"></h2>
+          <button type="button" id="close" class="icon" aria-label="关闭">×</button>
+        </div>
+        <div id="helpText" hidden>
+          <p>
+            先戴有线耳机，选择麦克风或声卡回录通道，点击「测试输入」观察电平。不会把本机声音回放给自己。
+          </p>
+          <p>
+            创建房间后复制邀请链接，只分享给信任的人。对方点击加入才会发送声音。两人都离开后房间关闭。
+          </p>
+          <p>
+            用 Studio One 时，只把要发送的混音送入
+            Loopback。远端声音单独送耳机，避免回授。音乐模式请求关闭降噪、回声消除和自动增益。
+          </p>
+          <p>
+            低延迟和码率为协商目标，建立连接前可选。RTT
+            是网络往返时间。测试音左右频率不同，可用于检查声道。
+          </p>
+          <p>
+            录音前请征得对方同意。每段最长 120 秒，点 A 或 B
+            可在相同时间位置切换。离开房间仍可下载，关闭页面会清空。
+          </p>
+        </div>
+        <input id="field" autocomplete="off" aria-label="输入内容" hidden />
+        <button id="confirm" class="primary" value="ok">确定</button>
+      </form>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+    <audio id="remoteAudio" autoplay playsinline></audio><audio id="player" playsinline></audio>
+  </body>
+</html>

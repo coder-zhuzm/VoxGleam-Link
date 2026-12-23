@@ -1,0 +1,27 @@
+# Replace addresses with actual IPv4 values. For 1:1 NAT use public/private.
+listening-port=3478
+listening-ip=PRIVATE_IPV4
+relay-ip=PRIVATE_IPV4
+external-ip=PUBLIC_IPV4/PRIVATE_IPV4
+min-port=49160
+max-port=49259
+fingerprint
+realm=voxgleam.local
+use-auth-secret
+static-auth-secret=REPLACE_WITH_RANDOM_SECRET
+stale-nonce=600
+user-quota=6
+total-quota=48
+no-cli
+no-tls
+no-dtls
+no-tcp-relay
+no-multicast-peers
+denied-peer-ip=0.0.0.0-0.255.255.255
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=100.64.0.0-100.127.255.255
+denied-peer-ip=127.0.0.0-127.255.255.255
+denied-peer-ip=169.254.0.0-169.254.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+denied-peer-ip=224.0.0.0-255.255.255.255

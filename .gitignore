@@ -1,0 +1,20 @@
+# Deployment, credentials and recordings
+.vox/
+.env*
+!.env.example
+private/
+certs/
+turnserver.conf
+*.key
+*.pem
+*.crt
+*.p12
+*.zip
+*.wav
+*.log
+node_modules/
+dist/
+__pycache__/
+.venv/
+.DS_Store
+.ruff_cache/

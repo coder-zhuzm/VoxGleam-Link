@@ -1,0 +1,22 @@
+{
+  "name": "voxgleam-link",
+  "private": true,
+  "version": "0.2.2",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "description": "Self-hosted two-person WebRTC listening room with local A/B recording",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coder-zhuzm/VoxGleam-Link.git"
+  }
+}
